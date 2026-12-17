@@ -95,4 +95,15 @@ class BarangApiTest extends TestCase
         // Kolom yang tidak diizinkan diabaikan, tidak error
         $this->getJson('/api/barang?sort=password')->assertOk();
     }
+
+    public function test_pesan_validasi_berbahasa_indonesia(): void
+    {
+        $this->buatBarang(['kode' => 'SAMA']);
+
+        $this->postJson('/api/barang', ['kode' => 'SAMA', 'harga' => -5])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.kode.0', 'Kode barang sudah dipakai.')
+            ->assertJsonPath('errors.nama.0', 'Nama wajib diisi.')
+            ->assertJsonPath('errors.harga.0', 'Harga minimal 0.');
+    }
 }
