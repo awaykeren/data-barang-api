@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Barang;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class BarangController extends Controller
+{
+    // 1. Menampilkan semua barang
+    public function index()
+    {
+        $barang = Barang::latest()->get();
+        //mengembalikan dalam bentuk JSON
+        return response()->json([
+            'success' => true,
+            'message' => 'Data barang berhasil diambil',
+            'data' => $barang
+        ]);
+    }
+
+    // 2. Menampilkan detail barang
+    public function show($id)
+    {
+        //mengambil barang dengan id $id
+        $barang = Barang::findOrFail($id);
+        return response()->json([
+            'success' => true,
+            'data' => $barang
+        ]);
+    }
+
+    // 3. Menambahkan barang
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'kode' => 'required|string|max:20|unique:barangs,kode',
+            'nama' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:0',
+            'stok' => 'required|integer|min:0'
+        ]);
+        //jika validasi berhasil, simpan data ke tabel
+        $barang = Barang::create($validated);
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang berhasil ditambahkan',
+            'data' => $barang
+        ], 201);
+    }
+
+    // 4. Mengubah barang
+    public function update(Request $request, $id)
+    {
+        //cari data barang yang mau diupdate
+        $barang = Barang::findOrFail($id);
+        //validasi data
+        $validated = $request->validate([
+            'kode' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('barangs', 'kode')->ignore($barang->id)
+            ],
+            'nama' => 'required|string|max:100',
+            'harga' => 'required|numeric|min:0',
+            'stok' => 'required|integer|min:0'
+        ]);
+        //jika validasi berhasil, update data
+        $barang->update($validated);
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang berhasil diperbarui',
+            'data' => $barang
+        ]);
+    }
+
+    // 5. Menghapus barang
+    public function destroy($id)
+    {
+        //cari barang dengan id $id yang akan dihapus
+        $barang = Barang::findOrFail($id);
+        //hapus jika ditemukan
+        $barang->delete();
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang berhasil dihapus'
+        ]);
+    }
+}
