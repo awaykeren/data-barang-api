@@ -53,4 +53,28 @@ class BarangApiTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.nama', 'Keyboard');
     }
+
+    public function test_daftar_barang_dibagi_per_halaman(): void
+    {
+        for ($i = 0; $i < 25; $i++) {
+            $this->buatBarang();
+        }
+
+        $this->getJson('/api/barang')
+            ->assertOk()
+            ->assertJsonCount(10, 'data')
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonPath('meta.last_page', 3)
+            ->assertJsonPath('meta.total', 25);
+
+        $this->getJson('/api/barang?page=3')
+            ->assertOk()
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('meta.from', 21)
+            ->assertJsonPath('meta.to', 25);
+
+        $this->getJson('/api/barang?per_page=500')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 100);
+    }
 }

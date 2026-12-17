@@ -9,11 +9,14 @@ use Illuminate\Validation\Rule;
 
 class BarangController extends Controller
 {
-    // 1. Menampilkan semua barang
+    // 1. Menampilkan daftar barang per halaman
     //    ?search=mouse  -> cari berdasarkan kode atau nama barang
+    //    ?page=2        -> halaman ke-2
+    //    ?per_page=10   -> jumlah barang per halaman (1-100, bawaan 10)
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
+        $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
 
         $barang = Barang::query()
             ->when($search !== '', function ($query) use ($search) {
@@ -23,13 +26,22 @@ class BarangController extends Controller
                 });
             })
             ->latest()
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
 
         //mengembalikan dalam bentuk JSON
         return response()->json([
             'success' => true,
             'message' => 'Data barang berhasil diambil',
-            'data' => $barang
+            'data' => $barang->items(),
+            'meta' => [
+                'current_page' => $barang->currentPage(),
+                'last_page' => $barang->lastPage(),
+                'per_page' => $barang->perPage(),
+                'total' => $barang->total(),
+                'from' => $barang->firstItem(),
+                'to' => $barang->lastItem(),
+            ],
         ]);
     }
 
