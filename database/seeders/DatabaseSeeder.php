@@ -12,7 +12,12 @@ class DatabaseSeeder extends Seeder
         // Akun untuk login dari aplikasi data-barang-react
         User::updateOrCreate(
             ['email' => 'admin@example.com'],
-            ['name' => 'Admin', 'password' => 'password']
+            ['name' => 'Admin', 'role' => User::ROLE_ADMIN, 'password' => 'password']
+        );
+
+        User::updateOrCreate(
+            ['email' => 'staf@example.com'],
+            ['name' => 'Staf Gudang', 'role' => User::ROLE_STAF, 'password' => 'password']
         );
 
         $this->call([

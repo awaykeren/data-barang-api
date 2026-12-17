@@ -26,9 +26,17 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-    // GET/POST /api/barang, GET/PUT/DELETE /api/barang/{barang}
-    Route::apiResource('barang', BarangController::class);
+    // Semua pengguna yang login (admin dan staf) boleh melihat data
+    // GET /api/barang, GET /api/barang/{barang}
+    Route::apiResource('barang', BarangController::class)->only(['index', 'show']);
+    // GET /api/kategori, GET /api/kategori/{kategori}
+    Route::apiResource('kategori', KategoriController::class)->only(['index', 'show']);
 
-    // GET/POST /api/kategori, GET/PUT/DELETE /api/kategori/{kategori}
-    Route::apiResource('kategori', KategoriController::class);
+    // Hanya admin yang boleh menambah, mengubah, dan menghapus
+    Route::middleware('role:admin')->group(function () {
+        // POST /api/barang, PUT/DELETE /api/barang/{barang}
+        Route::apiResource('barang', BarangController::class)->only(['store', 'update', 'destroy']);
+        // POST /api/kategori, PUT/DELETE /api/kategori/{kategori}
+        Route::apiResource('kategori', KategoriController::class)->only(['store', 'update', 'destroy']);
+    });
 });

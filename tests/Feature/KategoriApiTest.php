@@ -16,7 +16,7 @@ class KategoriApiTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create(), 'api');
+        $this->actingAs(User::factory()->admin()->create(), 'api');
     }
 
     public function test_crud_kategori(): void

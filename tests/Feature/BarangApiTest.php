@@ -15,7 +15,7 @@ class BarangApiTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create(), 'api');
+        $this->actingAs(User::factory()->admin()->create(), 'api');
     }
 
     private function buatBarang(array $data = []): Barang
