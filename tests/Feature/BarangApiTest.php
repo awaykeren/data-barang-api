@@ -1,0 +1,56 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Barang;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class BarangApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(), 'api');
+    }
+
+    private function buatBarang(array $data = []): Barang
+    {
+        static $nomor = 0;
+        $nomor++;
+
+        return Barang::create(array_merge([
+            'kode' => sprintf('BRG%03d', $nomor),
+            'nama' => "Barang {$nomor}",
+            'harga' => 10000,
+            'stok' => 5,
+        ], $data));
+    }
+
+    public function test_tanpa_token_ditolak(): void
+    {
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson('/api/barang')->assertUnauthorized();
+    }
+
+    public function test_cari_barang_berdasarkan_nama_atau_kode(): void
+    {
+        $this->buatBarang(['kode' => 'MS01', 'nama' => 'Mouse Wireless']);
+        $this->buatBarang(['kode' => 'KB01', 'nama' => 'Keyboard']);
+        $this->buatBarang(['kode' => 'XMOUSE', 'nama' => 'Lainnya']);
+
+        $this->getJson('/api/barang?search=mouse')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $this->getJson('/api/barang?search=KB01')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.nama', 'Keyboard');
+    }
+}

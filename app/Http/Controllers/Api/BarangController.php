@@ -10,9 +10,21 @@ use Illuminate\Validation\Rule;
 class BarangController extends Controller
 {
     // 1. Menampilkan semua barang
-    public function index()
+    //    ?search=mouse  -> cari berdasarkan kode atau nama barang
+    public function index(Request $request)
     {
-        $barang = Barang::latest()->get();
+        $search = trim((string) $request->query('search', ''));
+
+        $barang = Barang::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('kode', 'like', "%{$search}%")
+                        ->orWhere('nama', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->get();
+
         //mengembalikan dalam bentuk JSON
         return response()->json([
             'success' => true,
