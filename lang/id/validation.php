@@ -38,6 +38,7 @@ return [
         'nama' => 'Nama',
         'harga' => 'Harga',
         'stok' => 'Stok',
+        'foto' => 'Foto',
         'email' => 'Email',
         'password' => 'Password',
     ],

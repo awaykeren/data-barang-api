@@ -73,6 +73,7 @@ class BarangController extends Controller
     }
 
     // 3. Menambahkan barang
+    //    Dikirim sebagai multipart/form-data kalau ada foto
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -80,8 +81,15 @@ class BarangController extends Controller
             'kode' => 'required|string|max:20|unique:barangs,kode',
             'nama' => 'required|string|max:100',
             'harga' => 'required|numeric|min:0',
-            'stok' => 'required|integer|min:0'
+            'stok' => 'required|integer|min:0',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        // Simpan file ke storage/app/public/barang dengan nama acak
+        if ($request->hasFile('foto')) {
+            $validated['foto'] = $request->file('foto')->store('barang', 'public');
+        }
+
         //jika validasi berhasil, simpan data ke tabel
         $barang = Barang::create($validated)->load('kategori');
         return response()->json([
@@ -92,6 +100,9 @@ class BarangController extends Controller
     }
 
     // 4. Mengubah barang
+    //    Upload file tidak bisa lewat PUT di PHP, jadi dari frontend dikirim
+    //    sebagai POST dengan field _method=PUT (method spoofing Laravel).
+    //    hapus_foto=1 -> hapus foto lama tanpa mengganti
     public function update(Request $request, $id)
     {
         //cari data barang yang mau diupdate
@@ -107,8 +118,20 @@ class BarangController extends Controller
             ],
             'nama' => 'required|string|max:100',
             'harga' => 'required|numeric|min:0',
-            'stok' => 'required|integer|min:0'
+            'stok' => 'required|integer|min:0',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_foto' => 'nullable|boolean',
         ]);
+        unset($validated['hapus_foto']);
+
+        // Ada foto baru, atau diminta hapus: buang foto lama
+        if ($request->hasFile('foto') || $request->boolean('hapus_foto')) {
+            $barang->hapusFileFoto();
+            $validated['foto'] = $request->hasFile('foto')
+                ? $request->file('foto')->store('barang', 'public')
+                : null;
+        }
+
         //jika validasi berhasil, update data
         $barang->update($validated);
         $barang->load('kategori');
@@ -124,7 +147,8 @@ class BarangController extends Controller
     {
         //cari barang dengan id $id yang akan dihapus
         $barang = Barang::findOrFail($id);
-        //hapus jika ditemukan
+        //hapus jika ditemukan, termasuk file fotonya
+        $barang->hapusFileFoto();
         $barang->delete();
         return response()->json([
             'success' => true,
