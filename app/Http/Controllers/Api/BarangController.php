@@ -20,6 +20,7 @@ class BarangController extends Controller
     //    ?per_page=10   -> jumlah barang per halaman (1-100, bawaan 10)
     //    ?sort=harga    -> urutkan berdasarkan kode, nama, harga, stok, created_at
     //    ?dir=asc       -> arah urutan: asc (kecil ke besar) atau desc
+    //    ?kategori_id=2 -> hanya barang di kategori tertentu
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
@@ -28,8 +29,11 @@ class BarangController extends Controller
         $sort = $request->query('sort');
         $sort = in_array($sort, self::KOLOM_URUT, true) ? $sort : 'created_at';
         $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+        $kategoriId = $request->query('kategori_id');
 
         $barang = Barang::query()
+            ->with('kategori') // ambil data kategori sekaligus (eager loading)
+            ->when($kategoriId, fn ($query) => $query->where('kategori_id', $kategoriId))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('kode', 'like', "%{$search}%")
@@ -61,7 +65,7 @@ class BarangController extends Controller
     public function show($id)
     {
         //mengambil barang dengan id $id
-        $barang = Barang::findOrFail($id);
+        $barang = Barang::with('kategori')->findOrFail($id);
         return response()->json([
             'success' => true,
             'data' => $barang
@@ -72,13 +76,14 @@ class BarangController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'kategori_id' => 'nullable|integer|exists:kategoris,id',
             'kode' => 'required|string|max:20|unique:barangs,kode',
             'nama' => 'required|string|max:100',
             'harga' => 'required|numeric|min:0',
             'stok' => 'required|integer|min:0'
         ]);
         //jika validasi berhasil, simpan data ke tabel
-        $barang = Barang::create($validated);
+        $barang = Barang::create($validated)->load('kategori');
         return response()->json([
             'success' => true,
             'message' => 'Barang berhasil ditambahkan',
@@ -93,6 +98,7 @@ class BarangController extends Controller
         $barang = Barang::findOrFail($id);
         //validasi data
         $validated = $request->validate([
+            'kategori_id' => 'nullable|integer|exists:kategoris,id',
             'kode' => [
                 'required',
                 'string',
@@ -105,6 +111,7 @@ class BarangController extends Controller
         ]);
         //jika validasi berhasil, update data
         $barang->update($validated);
+        $barang->load('kategori');
         return response()->json([
             'success' => true,
             'message' => 'Barang berhasil diperbarui',

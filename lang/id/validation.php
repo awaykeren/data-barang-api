@@ -33,6 +33,7 @@ return [
 
     // Nama kolom yang ditampilkan di pesan error
     'attributes' => [
+        'kategori_id' => 'Kategori',
         'kode' => 'Kode barang',
         'nama' => 'Nama',
         'harga' => 'Harga',

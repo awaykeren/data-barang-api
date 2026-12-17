@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarangController;
+use App\Http\Controllers\Api\KategoriController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,4 +24,7 @@ Route::middleware('auth:api')->group(function () {
 
     // GET/POST /api/barang, GET/PUT/DELETE /api/barang/{barang}
     Route::apiResource('barang', BarangController::class);
+
+    // GET/POST /api/kategori, GET/PUT/DELETE /api/kategori/{kategori}
+    Route::apiResource('kategori', KategoriController::class);
 });
