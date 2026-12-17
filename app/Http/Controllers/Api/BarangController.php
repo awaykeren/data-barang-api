@@ -9,14 +9,25 @@ use Illuminate\Validation\Rule;
 
 class BarangController extends Controller
 {
+    // Kolom yang boleh dipakai untuk mengurutkan.
+    // Nilai dari URL tidak langsung dipakai, supaya tidak bisa
+    // mengurutkan berdasarkan kolom sembarangan.
+    private const KOLOM_URUT = ['kode', 'nama', 'harga', 'stok', 'created_at'];
+
     // 1. Menampilkan daftar barang per halaman
     //    ?search=mouse  -> cari berdasarkan kode atau nama barang
     //    ?page=2        -> halaman ke-2
     //    ?per_page=10   -> jumlah barang per halaman (1-100, bawaan 10)
+    //    ?sort=harga    -> urutkan berdasarkan kode, nama, harga, stok, created_at
+    //    ?dir=asc       -> arah urutan: asc (kecil ke besar) atau desc
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
+
+        $sort = $request->query('sort');
+        $sort = in_array($sort, self::KOLOM_URUT, true) ? $sort : 'created_at';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
 
         $barang = Barang::query()
             ->when($search !== '', function ($query) use ($search) {
@@ -25,7 +36,8 @@ class BarangController extends Controller
                         ->orWhere('nama', 'like', "%{$search}%");
                 });
             })
-            ->latest()
+            ->orderBy($sort, $dir)
+            ->orderBy('id', $dir) // urutan cadangan kalau nilainya sama
             ->paginate($perPage)
             ->withQueryString();
 

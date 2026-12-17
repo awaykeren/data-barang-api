@@ -77,4 +77,22 @@ class BarangApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('meta.per_page', 100);
     }
+
+    public function test_urutkan_barang_berdasarkan_kolom(): void
+    {
+        $this->buatBarang(['nama' => 'Sedang', 'harga' => 50000]);
+        $this->buatBarang(['nama' => 'Murah', 'harga' => 1000]);
+        $this->buatBarang(['nama' => 'Mahal', 'harga' => 900000]);
+
+        $this->getJson('/api/barang?sort=harga&dir=asc')
+            ->assertOk()
+            ->assertJsonPath('data.0.nama', 'Murah')
+            ->assertJsonPath('data.2.nama', 'Mahal');
+
+        $this->getJson('/api/barang?sort=harga&dir=desc')
+            ->assertJsonPath('data.0.nama', 'Mahal');
+
+        // Kolom yang tidak diizinkan diabaikan, tidak error
+        $this->getJson('/api/barang?sort=password')->assertOk();
+    }
 }
