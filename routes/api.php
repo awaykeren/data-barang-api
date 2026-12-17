@@ -15,12 +15,16 @@ use Illuminate\Support\Facades\Route;
 // Route publik
 Route::post('/auth/login', [AuthController::class, 'login']);
 
+// Refresh sengaja di luar middleware auth:api, karena token yang dikirim
+// biasanya SUDAH kedaluwarsa. Token lama masih bisa ditukar dengan token baru
+// selama belum lewat JWT_REFRESH_TTL (bawaan 2 minggu).
+Route::post('/auth/refresh', [AuthController::class, 'refresh']);
+
 // Route yang membutuhkan token JWT (header: Authorization: Bearer <token>)
 Route::middleware('auth:api')->group(function () {
 
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
-    Route::post('/auth/refresh', [AuthController::class, 'refresh']);
 
     // GET/POST /api/barang, GET/PUT/DELETE /api/barang/{barang}
     Route::apiResource('barang', BarangController::class);

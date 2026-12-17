@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends Controller
 {
@@ -58,9 +59,20 @@ class AuthController extends Controller
     }
 
     // REFRESH ACCESS TOKEN
+    // Menukar token lama (boleh sudah kedaluwarsa) dengan token baru.
+    // Token lama langsung masuk blacklist dan tidak bisa dipakai lagi.
     public function refresh()
     {
-        $token = Auth::guard('api')->refresh();
+        try {
+            $token = Auth::guard('api')->refresh();
+        } catch (JWTException $e) {
+            // Token tidak ada, rusak, sudah di-blacklist,
+            // atau sudah lewat batas waktu refresh
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi sudah berakhir, silakan login lagi',
+            ], 401);
+        }
 
         return response()->json([
             'success' => true,
