@@ -43,7 +43,9 @@ class BarangSeeder extends Seeder
         ];
 
         foreach ($daftar as [$kode, $namaKategori, $nama, $harga, $stok]) {
-            Barang::updateOrCreate(
+            // firstOrCreate: barang yang sudah ada tidak diubah,
+            // supaya stok hasil transaksi tidak tertimpa saat seeder dijalankan ulang
+            Barang::firstOrCreate(
                 ['kode' => $kode],
                 [
                     'kategori_id' => $kategori[$namaKategori] ?? null,

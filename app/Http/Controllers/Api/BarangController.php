@@ -103,6 +103,8 @@ class BarangController extends Controller
     //    Upload file tidak bisa lewat PUT di PHP, jadi dari frontend dikirim
     //    sebagai POST dengan field _method=PUT (method spoofing Laravel).
     //    hapus_foto=1 -> hapus foto lama tanpa mengganti
+    //    Stok TIDAK bisa diubah di sini. Stok hanya berubah lewat transaksi
+    //    barang masuk/keluar, supaya setiap perubahan tercatat riwayatnya.
     public function update(Request $request, $id)
     {
         //cari data barang yang mau diupdate
@@ -118,7 +120,6 @@ class BarangController extends Controller
             ],
             'nama' => 'required|string|max:100',
             'harga' => 'required|numeric|min:0',
-            'stok' => 'required|integer|min:0',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'hapus_foto' => 'nullable|boolean',
         ]);
@@ -147,6 +148,15 @@ class BarangController extends Controller
     {
         //cari barang dengan id $id yang akan dihapus
         $barang = Barang::findOrFail($id);
+
+        // Riwayat transaksi harus tetap utuh
+        if ($barang->transaksi()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Barang tidak bisa dihapus karena sudah punya riwayat transaksi',
+            ], 422);
+        }
+
         //hapus jika ditemukan, termasuk file fotonya
         $barang->hapusFileFoto();
         $barang->delete();

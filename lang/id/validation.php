@@ -18,6 +18,8 @@ return [
     'image' => ':attribute harus berupa gambar.',
     'mimes' => ':attribute harus berupa file bertipe: :values.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'boolean' => ':attribute harus bernilai benar atau salah.',
+    'before_or_equal' => ':attribute tidak boleh melewati :date.',
 
     'min' => [
         'numeric' => ':attribute minimal :min.',
@@ -31,6 +33,13 @@ return [
         'file' => ':attribute maksimal :max KB.',
     ],
 
+    // Pesan khusus untuk kolom tertentu
+    'custom' => [
+        'tanggal' => [
+            'before_or_equal' => 'Tanggal tidak boleh di masa depan.',
+        ],
+    ],
+
     // Nama kolom yang ditampilkan di pesan error
     'attributes' => [
         'kategori_id' => 'Kategori',
@@ -39,6 +48,11 @@ return [
         'harga' => 'Harga',
         'stok' => 'Stok',
         'foto' => 'Foto',
+        'barang_id' => 'Barang',
+        'jenis' => 'Jenis transaksi',
+        'jumlah' => 'Jumlah',
+        'tanggal' => 'Tanggal',
+        'keterangan' => 'Keterangan',
         'email' => 'Email',
         'password' => 'Password',
     ],

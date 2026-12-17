@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarangController;
 use App\Http\Controllers\Api\KategoriController;
+use App\Http\Controllers\Api\TransaksiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,6 +32,10 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('barang', BarangController::class)->only(['index', 'show']);
     // GET /api/kategori, GET /api/kategori/{kategori}
     Route::apiResource('kategori', KategoriController::class)->only(['index', 'show']);
+
+    // Riwayat dan pencatatan barang masuk/keluar (admin dan staf)
+    // GET /api/transaksi, POST /api/transaksi
+    Route::apiResource('transaksi', TransaksiController::class)->only(['index', 'store']);
 
     // Hanya admin yang boleh menambah, mengubah, dan menghapus
     Route::middleware('role:admin')->group(function () {
