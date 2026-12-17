@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Barang;
+use App\Models\Kategori;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -105,5 +106,23 @@ class BarangApiTest extends TestCase
             ->assertJsonPath('errors.kode.0', 'Kode barang sudah dipakai.')
             ->assertJsonPath('errors.nama.0', 'Nama wajib diisi.')
             ->assertJsonPath('errors.harga.0', 'Harga minimal 0.');
+    }
+
+    public function test_urutkan_barang_berdasarkan_kategori(): void
+    {
+        $atk = Kategori::create(['nama' => 'ATK']);
+        $furnitur = Kategori::create(['nama' => 'Furnitur']);
+
+        $this->buatBarang(['nama' => 'Meja', 'kategori_id' => $furnitur->id]);
+        $this->buatBarang(['nama' => 'Tanpa Kategori']);
+        $this->buatBarang(['nama' => 'Pulpen', 'kategori_id' => $atk->id]);
+        $this->buatBarang(['nama' => 'Kursi', 'kategori_id' => $furnitur->id]);
+
+        $urutan = fn ($dir) => collect(
+            $this->getJson("/api/barang?sort=kategori&dir={$dir}")->assertOk()->json('data')
+        )->pluck('nama')->all();
+
+        $this->assertSame(['Pulpen', 'Kursi', 'Meja', 'Tanpa Kategori'], $urutan('asc'));
+        $this->assertSame(['Kursi', 'Meja', 'Pulpen', 'Tanpa Kategori'], $urutan('desc'));
     }
 }

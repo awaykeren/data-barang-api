@@ -86,7 +86,7 @@ Parameter `GET /api/barang`:
 |---|---|---|
 | `search` | `mouse` | Cari di kode atau nama |
 | `kategori_id` | `2` | Hanya kategori tertentu |
-| `sort` | `harga` | `kode`, `nama`, `harga`, `stok`, atau `created_at` (bawaan) |
+| `sort` | `harga` | `kode`, `nama`, `kategori` (nama kategori, tanpa kategori di bawah), `harga`, `stok`, atau `created_at` (bawaan) |
 | `dir` | `asc` | `asc` atau `desc` (bawaan) |
 | `page` | `2` | Nomor halaman |
 | `per_page` | `10` | 1 sampai 100, bawaan 10 |

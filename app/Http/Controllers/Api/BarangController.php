@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Barang;
+use App\Models\Kategori;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,13 +13,14 @@ class BarangController extends Controller
     // Kolom yang boleh dipakai untuk mengurutkan.
     // Nilai dari URL tidak langsung dipakai, supaya tidak bisa
     // mengurutkan berdasarkan kolom sembarangan.
-    private const KOLOM_URUT = ['kode', 'nama', 'harga', 'stok', 'created_at'];
+    // "kategori" diurutkan berdasarkan nama kategorinya.
+    private const KOLOM_URUT = ['kode', 'nama', 'kategori', 'harga', 'stok', 'created_at'];
 
     // 1. Menampilkan daftar barang per halaman
     //    ?search=mouse  -> cari berdasarkan kode atau nama barang
     //    ?page=2        -> halaman ke-2
     //    ?per_page=10   -> jumlah barang per halaman (1-100, bawaan 10)
-    //    ?sort=harga    -> urutkan berdasarkan kode, nama, harga, stok, created_at
+    //    ?sort=harga    -> urutkan berdasarkan kode, nama, kategori, harga, stok, created_at
     //    ?dir=asc       -> arah urutan: asc (kecil ke besar) atau desc
     //    ?kategori_id=2 -> hanya barang di kategori tertentu
     public function index(Request $request)
@@ -40,7 +42,17 @@ class BarangController extends Controller
                         ->orWhere('nama', 'like', "%{$search}%");
                 });
             })
-            ->orderBy($sort, $dir)
+            ->when($sort === 'kategori', function ($query) use ($dir) {
+                // Barang tanpa kategori selalu di bawah
+                $query->orderByRaw('kategori_id IS NULL')
+                    // Urutkan dengan nama kategori yang diambil lewat subquery
+                    ->orderBy(
+                        Kategori::select('nama')->whereColumn('kategoris.id', 'barangs.kategori_id'),
+                        $dir
+                    )
+                    // Dalam satu kategori, urutkan nama barang A-Z
+                    ->orderBy('nama');
+            }, fn ($query) => $query->orderBy($sort, $dir))
             ->orderBy('id', $dir) // urutan cadangan kalau nilainya sama
             ->paginate($perPage)
             ->withQueryString();
