@@ -80,4 +80,12 @@ class AuthApiTest extends TestCase
         $this->api('POST', '/api/auth/logout', $token)->assertOk();
         $this->api('GET', '/api/auth/me', $token)->assertUnauthorized();
     }
+
+    public function test_dibuka_di_browser_tanpa_token_tetap_401_json(): void
+    {
+        // Tanpa header Accept: application/json, seperti membuka URL di browser
+        $this->get('/api/barang')
+            ->assertUnauthorized()
+            ->assertExactJson(['message' => 'Unauthenticated.']);
+    }
 }

@@ -18,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);
+
+        // Aplikasi ini hanya API, tidak punya halaman login (route "login").
+        // Pengguna yang belum login tidak dialihkan ke mana pun, tapi langsung
+        // mendapat 401 JSON, juga saat URL dibuka di browser tanpa header
+        // "Accept: application/json".
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Semua error pada URL /api/* dikembalikan dalam format JSON
